@@ -2,6 +2,25 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:best-practices"],
   "minimumReleaseAge": "7 days",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Nix shell's Node major, in its attribute name.",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": ["\\bnodejs_(?<currentValue>\\d+)\\b"],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version",
+      "versioningTemplate": "node"
+    },
+    {
+      "customType": "regex",
+      "description": "The Nix shell's pnpm major, in its attribute name.",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": ["\\bpnpm_(?<currentValue>\\d+)\\b"],
+      "depNameTemplate": "pnpm",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Override security:minimumReleaseAgeNpm (pulled in via config:best-practices), which sets 3 days for the npm datasource and would otherwise shadow our top-level 7 days.",
@@ -30,10 +49,9 @@
       "automerge": false
     },
     {
-      "description": "@types/node majors must match nodejs_* in flake.nix, so they're bumped manually together with it and @tsconfig/node*.",
-      "matchPackageNames": ["@types/node"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
+      "description": "Node's major moves in the Nix shell and its types at once. @tsconfig/node* has the major in its name, so it still moves by hand.",
+      "matchDepNames": ["node", "@types/node"],
+      "groupName": "Node"
     },
     {
       "description": "Exclude pre-1.0.0 versions from auto-merge (0.x minor bumps can be breaking by semver convention). Must come after the automerge rules so it overrides them.",
