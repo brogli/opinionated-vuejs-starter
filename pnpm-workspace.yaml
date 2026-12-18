@@ -1,5 +1,10 @@
 # Resolver-level supply-chain gate: pnpm only resolves versions published at least
 # 7 days ago (in minutes; mirrors Renovate's minimumReleaseAge). Because it also
 # covers transitive deps, Renovate's lock-file maintenance can't pull in younger
-# releases, so its stability check passes and automerge keeps working.
+# releases. Renovate posts no stability status on those PRs, so don't make
+# renovate/stability-days a required check.
 minimumReleaseAge: 10080
+
+# Refuse versions with weaker publish provenance than earlier releases of the package.
+# pnpm already blocks dependency install scripts by default (allow via allowBuilds).
+trustPolicy: no-downgrade
